@@ -1,0 +1,29 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Notification settings{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Notifications', 'Choose what you want to hear about.') }}
+
+<div class="panel">
+  <form method="POST" action="{{ url_for('profile.notification_settings') }}">
+    {{ form.hidden_tag() }}
+    <div class="form-check mb-3">
+      {{ form.receive_event_notifications(class="form-check-input") }}
+      {{ form.receive_event_notifications.label(class="form-check-label") }}
+    </div>
+    <div class="form-check mb-3">
+      {{ form.receive_membership_notifications(class="form-check-input") }}
+      {{ form.receive_membership_notifications.label(class="form-check-label") }}
+    </div>
+    <div class="form-check mb-4">
+      {{ form.receive_feedback_notifications(class="form-check-input") }}
+      {{ form.receive_feedback_notifications.label(class="form-check-label") }}
+    </div>
+    <button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">Back</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{% if current_user.is_authenticated %}
+  {% set event_bookmarked = current_user.bookmarks|selectattr("event_id", "equalto", event.id)|list %}
+{% endif %}
+{% set can_provide_feedback = can_provide_feedback|default(false) %}
+{% set feedback_submitted = feedback_submitted|default(false) %}
+{% set is_registered = is_registered|default(false) %}
+{% set status = status|default('') %}
+
+{% call ui.page_header(event.title, None) %}
+  <div class="page-actions">
+    {% if current_user.is_authenticated %}
+      {% if event_bookmarked %}
+      <button type="button"
+              class="btn btn-ghost btn-sm"
+              data-async-action="{{ url_for('bookmark.remove_event_bookmark', event_id=event.id) }}"
+              data-success-text="Removed"
+              data-disable-on-success="true">
+        <i class="fas fa-bookmark me-1"></i> Remove
+      </button>
+      {% else %}
+      <button type="button"
+              class="btn btn-primary btn-sm"
+              data-async-action="{{ url_for('bookmark.add_event_bookmark', event_id=event.id) }}"
+              data-success-text="Saved"
+              data-disable-on-success="true">
+        <i class="far fa-bookmark me-1"></i> Save
+      </button>
+      {% endif %}
+
+      <span class="pill {{ 'pill-warning' if status == 'waiting' else 'pill-primary' }}"
+            data-event-status
+            {% if not is_registered %}hidden{% endif %}>{{ 'Registered' if status == 'confirmed' else ('On waiting list' if status == 'waiting' else '') }}</span>
+      {% if registration_state == 'not_open' %}
+      <span class="pill pill-warning">Registration opens {{ event.registration_opens_at.strftime('%Y-%m-%d %H:%M') if event.registration_opens_at else '' }}</span>
+      {% elif registration_state == 'closed' %}
+      <span class="pill pill-danger">Registration closed</span>
+      {% else %}
+      <form action="{{ url_for('event.register_event', event_id=event.id) }}"
+            method="POST"
+            class="d-inline"
+            data-async-form
+            data-status-target="[data-event-status]"
+            data-show-on-success="[data-event-status],[data-event-cancel]"
+            data-hide-on-success="[data-event-register]"
+            {% if is_registered %}hidden{% endif %}
+            data-event-register>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-user-plus me-1"></i> Register</button>
+      </form>
+      {% endif %}
+      <form action="{{ url_for('event.cancel_registration', event_id=event.id) }}"
+            method="POST"
+            class="d-inline"
+            data-async-form
+            data-success-text="Canceled"
+            data-show-on-success="[data-event-register]"
+            data-hide-on-success="[data-event-cancel],[data-event-status]"
+            data-status-target="[data-event-status]"
+            {% if not is_registered %}hidden{% endif %}
+            data-event-cancel>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-times me-1"></i> Cancel</button>
+      </form>
+      {% if is_registered and status == 'confirmed' %}
+      <a href="{{ url_for('event.event_badge', event_id=event.id) }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-qrcode me-1"></i> Show badge</a>
+      {% endif %}
+    {% else %}
+    <button type="button" class="btn btn-primary btn-sm" data-auth-open data-auth-mode="login">Login to register</button>
+    {% endif %}
+  </div>
+{% endcall %}
+
+<div class="content-grid">
+  <div class="panel">
+    <h5 class="mb-2">Details</h5>
+    <p class="muted mb-3">Organized by {{ event.club.name }}{% if event.category %} - {{ event.category.name }}{% endif %}</p>
+    {% if event.description %}
+    <div class="about-block mb-2">
+      <div class="rich-content clamped-text small pre-line" data-event-about-preview>
+        {{ event.description|plain_preview }}
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" data-event-about-more>Read more</button>
+    </div>
+
+    <div class="modal-shell" data-event-about-modal hidden>
+      <div class="modal-backdrop" data-event-about-close></div>
+      <div class="modal-card">
+        <button class="modal-close" type="button" data-event-about-close aria-label="Close event about">&times;</button>
+        <div class="modal-body">
+          <h5>{{ event.title }}</h5>
+          <div class="muted mb-2">{{ event.date.strftime('%Y-%m-%d %H:%M') }} — {{ event.location }}</div>
+          <div class="rich-content mt-2">
+            {{ event.description|sanitize_html }}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="panel mt-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">Resources</h6>
+        {% if current_user.is_authenticated and event.club.president_id == current_user.id %}
+        <form action="{{ url_for('resource.upload_resource', event_id=event.id) }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="file" name="file" class="form-control form-control-sm" required>
+          <button type="submit" class="btn btn-primary btn-sm">Upload</button>
+        </form>
+        {% endif %}
+      </div>
+      {% if event.resources %}
+      <div class="list-group list-group-flush">
+        {% for res in event.resources %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <p class="mb-0"><i class="fas fa-file"></i> {{ res.filename }}</p>
+            <small class="muted">{{ res.upload_date.strftime('%Y-%m-%d') }}</small>
+          </div>
+          <a href="{{ url_for('resource.download_resource', resource_id=res.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-download"></i></a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      {{ ui.empty_state('No resources yet', 'Upload slides, handouts, or briefings.') }}
+      {% endif %}
+    </div>
+
+    <div class="panel mt-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0"><i class="fas fa-poll me-2"></i> Polls</h6>
+        {% if current_user.is_authenticated and (event.club.president_id == current_user.id or current_user.is_main_admin) %}
+        <a href="{{ url_for('poll.create_poll', event_id=event.id) }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-plus me-1"></i> Create poll</a>
+        {% endif %}
+      </div>
+      {% if event.polls %}
+      <div class="list-group list-group-flush">
+        {% for poll in event.polls %}
+        <a href="{{ url_for('poll.view_poll', poll_id=poll.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+          <span>{{ poll.question }}</span>
+          <small class="muted">{{ poll.created_at.strftime('%Y-%m-%d') }}</small>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      {{ ui.empty_state('No polls', 'Use polls to gather quick feedback during the event.') }}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2">Quick info</h5>
+    <ul class="list-unstyled mb-3">
+      <li class="mb-2"><i class="fas fa-users me-2"></i> Organized by: {{ event.club.name }}</li>
+      <li class="mb-2"><i class="fas fa-tag me-2"></i> Category: {{ event.category.name if event.category else 'None' }}</li>
+      {% if event.registration_opens_at %}
+      <li class="mb-2"><i class="fas fa-door-open me-2"></i> Registration opens: {{ event.registration_opens_at.strftime('%Y-%m-%d %H:%M') }}</li>
+      {% endif %}
+      {% if event.registration_closes_at %}
+      <li class="mb-2"><i class="fas fa-hourglass-end me-2"></i> Registration closes: {{ event.registration_closes_at.strftime('%Y-%m-%d %H:%M') }}</li>
+      {% endif %}
+    </ul>
+
+    <div class="panel">
+      <h6 class="mb-2">Feedback</h6>
+      {% if average_rating %}
+      <p class="mb-2">Average rating: {{ average_rating }} / 5</p>
+      {% else %}
+      <p class="muted mb-2">No feedback yet</p>
+      {% endif %}
+
+      {% if current_user.is_authenticated and can_provide_feedback %}
+      <a href="{{ url_for('event.submit_feedback', event_id=event.id) }}" class="btn btn-success w-100">Submit feedback</a>
+      {% elif feedback_submitted %}
+      <p class="muted mb-0">You have already submitted feedback.</p>
+      {% endif %}
+    </div>
+
+    {% if current_user.is_authenticated and (current_user.is_main_admin or event.club.president_id == current_user.id) %}
+    <div class="panel mt-3">
+      <h6 class="mb-2">Management</h6>
+      <div class="d-flex flex-column gap-2">
+        <a href="{{ url_for('event.manage_attendees', event_id=event.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-users-gear me-1"></i> Manage attendees</a>
+        <a href="{{ url_for('event.edit_event', event_id=event.id) }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-pen me-1"></i> Edit event</a>
+        <form action="{{ url_for('event.delete_event', event_id=event.id) }}" method="POST" data-confirm="Delete this event?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}{% endblock %}

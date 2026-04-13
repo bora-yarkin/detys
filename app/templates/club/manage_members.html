@@ -1,0 +1,77 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Manage Members - {{ club.name }}{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Manage members', club.name) }}
+
+<div class="content-grid">
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Pending requests</h5>
+      <span class="pill pill-warning">{{ pending_members|length }} waiting</span>
+    </div>
+    {% if pending_members %}
+    <div class="list-group list-group-flush">
+      {% for membership in pending_members %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-0">{{ membership.user.username }}</p>
+          <small class="muted">Requested: {{ membership.joined_at.strftime('%Y-%m-%d') }}</small>
+        </div>
+        <div class="btn-group">
+          <form action="{{ url_for('club.approve_member', club_id=club.id, user_id=membership.user.id) }}" method="POST" class="d-inline" data-async-form data-remove-closest=".list-group-item">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-sm" aria-label="Approve member">
+              <i class="fas fa-check"></i>
+            </button>
+          </form>
+          <form action="{{ url_for('club.remove_member', club_id=club.id, user_id=membership.user.id) }}" method="POST" class="d-inline" data-async-form data-remove-closest=".list-group-item">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm" aria-label="Reject member">
+              <i class="fas fa-times"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No pending members', 'Approvals will appear here as students join.') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Active members</h5>
+      <span class="pill pill-success">{{ approved_members|length }} active</span>
+    </div>
+    {% if approved_members %}
+    <div class="list-group list-group-flush">
+      {% for membership in approved_members %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-0">{{ membership.user.username }}</p>
+          <small class="muted">Joined: {{ membership.joined_at.strftime('%Y-%m-%d') }}</small>
+        </div>
+        <form action="{{ url_for('club.remove_member', club_id=club.id, user_id=membership.user.id) }}" method="POST" class="d-inline" data-async-form data-remove-closest=".list-group-item">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="Remove member">
+            <i class="fas fa-user-minus"></i>
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No members yet', 'Approved members will appear here.') }}
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{{ url_for('club.club_detail', club_id=club.id) }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back to club</a>
+</div>
+{% endblock %}

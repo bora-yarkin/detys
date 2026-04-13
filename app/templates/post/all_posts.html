@@ -1,0 +1,93 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}All Posts{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{% call ui.page_header('Posts', 'Updates from admins and club managers') %}
+  {% if current_user.is_authenticated and current_user.is_club_manager %}
+  <a href="{{ url_for('post.create_post') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i> New post</a>
+  {% endif %}
+{% endcall %}
+
+<div class="panel mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-8">
+      <label class="form-label">Live filter</label>
+      <div class="input-with-icon">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="search"
+               class="form-control"
+               placeholder="Search posts on this page"
+               autocomplete="off"
+               spellcheck="false"
+               data-filter-search="#post-grid">
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <label class="form-label">Sort</label>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-ghost btn-sm" data-filter-sort="#post-grid" data-sort-key="date" data-sort-direction="desc">
+          <i class="fas fa-clock-rotate-left me-1"></i> Newest
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-filter-sort="#post-grid" data-sort-key="title" data-sort-direction="asc">
+          <i class="fas fa-arrow-down-a-z me-1"></i> A → Z
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="muted small mt-2">Filters update instantly; use the search page for cross-site results.</p>
+</div>
+
+{% if posts %}
+<div id="post-grid" class="content-grid" data-filter-list data-empty-target="#posts-empty">
+  {% for post in posts %}
+  {% set img_src = None %}
+  {% if '<img' in post.content %}
+    {% set parts = post.content.split('src="') %}
+    {% if parts|length > 1 %}
+      {% set img_src = parts[1].split('"')[0] %}
+    {% endif %}
+  {% endif %}
+  <div class="card h-100 post-card"
+       data-filter-item
+       data-filter-text="{{ (post.title ~ ' ' ~ post.author.username ~ ' ' ~ (post.content|striptags))|lower }}"
+       data-sort-date="{{ post.posted_at.isoformat() if post.posted_at else '' }}"
+       data-sort-title="{{ post.title|lower }}"
+       data-animate="rise">
+    <div class="card-body d-flex flex-column">
+      {% if img_src %}
+      <div class="post-thumb">
+        <img src="{{ img_src }}" alt="Post image" loading="lazy" data-lazy-img>
+      </div>
+      {% endif %}
+      <p class="eyebrow">{{ post.posted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+      <h4 class="mb-2">{{ post.title }}</h4>
+      <p class="muted mb-2"><i class="fas fa-user"></i> {{ post.author.username }}</p>
+      <div class="muted mb-3">{{ post.content|striptags|truncate(160) }}</div>
+      <div class="d-flex justify-content-between align-items-center mt-auto">
+        <a href="{{ url_for('post.view_post', post_id=post.id) }}" class="btn btn-outline-primary btn-sm">Read</a>
+        {% if current_user.is_authenticated and (current_user.is_main_admin or (current_user.is_club_manager and post.author_id == current_user.id)) %}
+        <div class="btn-group">
+          <a href="{{ url_for('post.edit_post', post_id=post.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-pen"></i></a>
+          <form action="{{ url_for('post.delete_post', post_id=post.id) }}" method="POST" data-confirm="Delete this post?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div id="posts-empty" class="muted small mt-2" hidden>No posts match your filters yet.</div>
+{% else %}
+{{ ui.empty_state('No posts yet', 'When posts are published they will appear here.') }}
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/list-filters.js') }}" defer></script>
+{% endblock %}

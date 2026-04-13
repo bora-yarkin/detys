@@ -1,0 +1,75 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Queues{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Approval queues', 'Review clubs and membership requests quickly.') }}
+
+<div class="content-grid">
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Pending clubs</h5>
+      <span class="pill pill-warning" data-counter data-counter-target="#clubs-counter" id="clubs-counter">{{ pending_clubs|length }}</span>
+    </div>
+    {% if pending_clubs %}
+    <div class="list-group list-group-flush" id="pending-clubs-list">
+      {% for club in pending_clubs %}
+      <div class="list-group-item d-flex justify-content-between align-items-start">
+        <div class="me-3">
+          <p class="mb-0 fw-bold">{{ club.name }}</p>
+          <small class="muted d-block">{{ club.description|plain_preview }}</small>
+          <small class="muted">Owner: {{ club.president.username if club.president else 'Unknown' }}</small>
+        </div>
+        <div class="btn-group">
+          <form action="{{ url_for('club.approve_club', club_id=club.id) }}" method="POST" data-async-form data-remove-closest=".list-group-item" data-counter-target="#clubs-counter">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+          </form>
+          <form action="{{ url_for('club.reject_club', club_id=club.id) }}" method="POST" data-confirm="Reject this club?" data-async-form data-remove-closest=".list-group-item" data-counter-target="#clubs-counter">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-times"></i></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No clubs waiting', 'New club submissions will appear here.') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Membership requests</h5>
+      <span class="pill pill-warning" data-counter data-counter-target="#members-counter" id="members-counter">{{ pending_memberships|length }}</span>
+    </div>
+    {% if pending_memberships %}
+    <div class="list-group list-group-flush" id="pending-members-list">
+      {% for membership in pending_memberships %}
+      <div class="list-group-item d-flex justify-content-between align-items-start">
+        <div class="me-3">
+          <p class="mb-0 fw-bold">{{ membership.user.username if membership.user else 'User' }}</p>
+          <small class="muted d-block">Club: {{ membership.club.name if membership.club else membership.club_id }}</small>
+          <small class="muted">Requested: {{ membership.joined_at.strftime('%Y-%m-%d') }}</small>
+        </div>
+        <div class="btn-group">
+          <form action="{{ url_for('club.approve_member', club_id=membership.club_id, user_id=membership.user_id) }}" method="POST" data-async-form data-remove-closest=".list-group-item" data-counter-target="#members-counter">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+          </form>
+          <form action="{{ url_for('club.remove_member', club_id=membership.club_id, user_id=membership.user_id) }}" method="POST" data-confirm="Reject this request?" data-async-form data-remove-closest=".list-group-item" data-counter-target="#members-counter">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-times"></i></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No membership requests', 'Approval items will show up here.') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

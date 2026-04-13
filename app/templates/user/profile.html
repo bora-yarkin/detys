@@ -1,0 +1,70 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}My Account{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('My account', 'Update your profile and security.') }}
+
+<div class="panel mb-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <strong>Profile</strong>
+    <a href="{{ url_for('profile.notification_settings') }}" class="btn btn-ghost btn-sm"><i class="fas fa-bell me-1"></i> Notification settings</a>
+  </div>
+  <form method="POST" action="{{ url_for('profile.manage_profile') }}">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-6">
+        {{ form.username.label(class="form-label") }}
+        {{ form.username(class="form-control") }}
+        {% for error in form.username.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control") }}
+        {% for error in form.email.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-md-6">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(class="form-control") }}
+        {% for error in form.password.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.confirm.label(class="form-label") }}
+        {{ form.confirm(class="form-control") }}
+        {% for error in form.confirm.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button>
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <form method="POST" action="{{ url_for('profile.delete_account') }}" data-confirm="Delete your account? This cannot be undone.">
+    {{ form.hidden_tag() }}
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h6 class="mb-1">Danger zone</h6>
+        <p class="muted mb-0">Permanently delete your account.</p>
+      </div>
+      <button type="submit" class="btn btn-danger">Delete account</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

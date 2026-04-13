@@ -1,0 +1,57 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Notifications', 'Unread and read updates.') }}
+
+<div class="content-grid">
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Unread</h5>
+      {% if unread %}
+      <form action="{{ url_for('main.mark_all_notifications_read') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-check-double me-1"></i> Mark all read</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if unread %}
+    <div class="list-group list-group-flush">
+      {% for notification in unread %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-1">{{ notification.message }}</p>
+          <small class="muted">{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        <form action="{{ url_for('main.mark_notification_read', notification_id=notification.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-check"></i></button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No unread notifications') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2">Read</h5>
+    {% if read %}
+    <div class="list-group list-group-flush">
+      {% for notification in read %}
+      <div class="list-group-item">
+        <p class="mb-1">{{ notification.message }}</p>
+        <small class="muted">{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No read notifications') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

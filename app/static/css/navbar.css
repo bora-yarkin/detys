@@ -1,0 +1,161 @@
+/* SPDX-FileCopyrightText: 2026 Bora Yarkın */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+.navigation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: #333;
+    z-index: 1000;
+    padding: 0.5rem 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.navigation ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 1rem;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+}
+
+.navigation .list {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.navigation .list a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    transition: color 0.3s, transform 0.3s;
+}
+
+.navigation .list a:hover {
+    color: #29fd53;
+    transform: translateY(-2px);
+}
+
+.navigation .list.active a {
+    color: #29fd53;
+    font-weight: bold;
+}
+
+.navigation .icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.2rem;
+}
+
+.navigation .text {
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.navigation .indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: #29fd53;
+    transition: left 0.3s, width 0.3s;
+}
+
+.navigation form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin: 0;
+}
+
+.navigation input[type="text"] {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    color: #fff;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    width: 200px;
+    transition: all 0.3s ease;
+}
+
+.navigation input[type="text"]::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.navigation input[type="text"]:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #29fd53;
+    width: 250px;
+}
+
+.navigation button[type="submit"] {
+    background: #29fd53;
+    color: #333;
+    border: none;
+    border-radius: 20px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.navigation button[type="submit"]:hover {
+    background: #20c842;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .navigation ul {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        height: auto;
+        padding: 0.5rem;
+    }
+
+    .navigation .list {
+        flex: 0 0 50%;
+        text-align: center;
+        margin: 0.5rem 0;
+    }
+
+    .navigation .list .text {
+        font-size: 0.75rem;
+    }
+
+    .navigation form {
+        flex: 1 1 100%;
+        padding: 0.5rem;
+        order: -1;
+    }
+
+    .navigation input[type="text"] {
+        width: 100%;
+    }
+
+    .navigation input[type="text"]:focus {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .navigation .list {
+        flex: 0 0 100%;
+    }
+
+    .navigation .list .text {
+        font-size: 0.7rem;
+    }
+
+    .navigation ul {
+        padding: 0.5rem;
+    }
+}

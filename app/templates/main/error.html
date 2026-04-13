@@ -1,0 +1,12 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Error {{ error_code }}{% endblock %}
+{% block content %}
+{% set bg = background_image if background_image else url_for('static', filename='images/error.jpg') %}
+<div class="error-page" style="background-image: url('{{ bg }}');">
+  <h2>{{ error_code }}</h2>
+  <p>{{ message }}</p>
+  <a href="{{ url_for('main.index') }}">Return to Home</a>
+</div>
+{% endblock %}

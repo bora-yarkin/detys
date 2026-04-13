@@ -1,0 +1,27 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{% call ui.page_header(post.title, post.posted_at.strftime('%B %d, %Y at %H:%M')) %}
+  <div class="page-actions">
+    {% if current_user.is_authenticated and (current_user.is_main_admin or (current_user.is_club_manager and post.author_id == current_user.id)) %}
+    <a href="{{ url_for('post.edit_post', post_id=post.id) }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-pen me-1"></i> Edit</a>
+    <form action="{{ url_for('post.delete_post', post_id=post.id) }}" method="POST" class="d-inline" data-confirm="Delete this post?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('post.posts') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left me-1"></i> Back</a>
+  </div>
+{% endcall %}
+
+<div class="card">
+  <div class="card-body post-content">
+    <p class="muted mb-3"><i class="fas fa-user"></i> {{ post.author.username }}</p>
+    {{ post.content|sanitize_html }}
+  </div>
+</div>
+{% endblock %}

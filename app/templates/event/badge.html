@@ -1,0 +1,19 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Badge - {{ event.title }}{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Event badge', event.title) }}
+
+<div class="panel text-center">
+  <p class="muted mb-2">Show this QR at check-in.</p>
+  <div class="d-flex justify-content-center">
+    <img src="{{ qr_uri }}" alt="Check-in QR code" class="qr-code-img" style="width:220px;height:220px;">
+  </div>
+  <p class="mt-3 mb-1"><strong>Code:</strong> {{ code }}</p>
+  <p class="muted mb-0">Event ID: {{ event.id }}</p>
+  <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-secondary mt-3">Back to event</a>
+</div>
+{% endblock %}

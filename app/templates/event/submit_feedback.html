@@ -1,0 +1,35 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Submit Feedback{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Submit feedback', event.title) }}
+
+<div class="panel">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      <label class="form-label">{{ form.rating.label }}</label>
+      {{ form.rating(class="form-select") }}
+      {% for error in form.rating.errors %}
+      <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">{{ form.comment.label }}</label>
+      {{ form.comment(class="form-control", rows=4, placeholder="Share your thoughts about the event...") }}
+      {% for error in form.comment.errors %}
+      <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

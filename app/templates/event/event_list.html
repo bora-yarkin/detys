@@ -1,0 +1,109 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Events{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{% call ui.page_header('Events', 'See what is happening and filter by category.') %}
+  {% if current_user.is_authenticated and (current_user.is_main_admin or current_user.is_club_manager) %}
+  <a href="{{ url_for('event.create_event') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i> Create event</a>
+  {% endif %}
+{% endcall %}
+
+<div class="panel mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-5">
+      <label class="form-label">Live filter</label>
+      <div class="input-with-icon">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="search"
+               class="form-control"
+               placeholder="Type to filter events on this page"
+               autocomplete="off"
+               spellcheck="false"
+               data-filter-search="#events-grid">
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <label class="form-label">Categories</label>
+      {% if categories %}
+      <div class="filter-dropdown"
+           data-filter-dropdown
+           data-filter-target="#events-grid"
+           data-default-label="All categories">
+        <button type="button" class="btn btn-outline-secondary filter-toggle" data-filter-dropdown-trigger>
+          <span data-filter-dropdown-label>All categories</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="filter-dropdown-menu" data-filter-dropdown-menu>
+          <button type="button" data-filter-option data-filter-value="">All categories</button>
+          {% for cat in categories %}
+          <button type="button" data-filter-option data-filter-value="{{ cat.id }}">{{ cat.name }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <p class="muted small mb-0">No categories yet.</p>
+      {% endif %}
+    </div>
+    <div class="col-lg-3">
+      <label class="form-label">Sort</label>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-ghost btn-sm" data-filter-sort="#events-grid" data-sort-key="date" data-sort-direction="asc">
+          <i class="fas fa-arrow-up-short-wide me-1"></i> Soonest first
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-filter-sort="#events-grid" data-sort-key="title" data-sort-direction="asc">
+          <i class="fas fa-arrow-down-a-z me-1"></i> A → Z
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="muted small mt-2">Filters update instantly without reloading the page. Use the category dropdown to avoid long chip lists.</p>
+</div>
+
+<div id="events-grid" class="content-grid" data-filter-list {% if events %}data-empty-target="#events-empty"{% endif %}>
+  {% for event in events %}
+  <div class="card h-100"
+       data-filter-item
+       data-filter-text="{{ (event.title ~ ' ' ~ event.club.name ~ ' ' ~ (event.description|striptags) ~ ' ' ~ (event.category.name if event.category else ''))|lower }}"
+        data-filter-category="{{ event.category.id if event.category else '' }}"
+        data-sort-date="{{ event.date.isoformat() if event.date else '' }}"
+        data-sort-title="{{ event.title|lower }}"
+        data-animate="rise">
+    <div class="card-body">
+      <p class="eyebrow">{{ event.date.strftime('%Y-%m-%d %H:%M') }}</p>
+      <h4 class="mb-1">{{ event.title }}</h4>
+      <p class="muted mb-2">{{ event.club.name }}</p>
+      {% if event.description %}
+      <p class="muted small mb-2">{{ event.description|plain_preview|truncate(160) }}</p>
+      {% endif %}
+      {% if event.category %}
+      <span class="pill pill-primary"><i class="fas fa-tag"></i> {{ event.category.name }}</span>
+      {% endif %}
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-outline-primary btn-sm" {% if not current_user.is_authenticated %}data-requires-auth{% endif %}>Details</a>
+      {% if current_user.is_authenticated and (current_user.is_main_admin or event.club.president_id == current_user.id) %}
+      <div class="btn-group">
+        <a href="{{ url_for('event.edit_event', event_id=event.id) }}" class="btn btn-secondary btn-sm"><i class="fas fa-pen"></i></a>
+        <form action="{{ url_for('event.delete_event', event_id=event.id) }}" method="POST" data-confirm="Delete this event?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  {{ ui.empty_state('No events scheduled', 'Create an event or adjust your filters.') }}
+  {% endfor %}
+</div>
+{% if events %}
+<div id="events-empty" class="muted small mt-2" hidden>No events match your filters yet.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/list-filters.js') }}" defer></script>
+{% endblock %}

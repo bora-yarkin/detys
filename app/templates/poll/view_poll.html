@@ -1,0 +1,37 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}View Poll{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{% call ui.page_header(poll.question, 'Event: ' ~ event.title) %}{% endcall %}
+
+<div class="panel">
+  <form action="{{ url_for('poll.vote_poll', poll_id=poll.id) }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="list-group list-group-flush mb-3">
+      {% for choice in poll.choices %}
+      {% set percentage = (choice.votes / total_votes * 100)|round|int if total_votes > 0 else 0 %}
+      <label class="list-group-item">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <input type="radio" name="choice_id" value="{{ choice.id }}" class="form-check-input me-2">
+            {{ choice.choice_text }}
+          </div>
+          <span class="pill pill-primary">{{ choice.votes }} votes</span>
+        </div>
+        <div class="progress" style="height: 12px;">
+          <div class="progress-bar" role="progressbar" style="width: {{ percentage }}%;" aria-valuenow="{{ percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-vote-yea me-1"></i> Vote</button>
+      <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-outline-secondary">Back to event</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

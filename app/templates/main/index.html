@@ -1,0 +1,119 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Welcome to DETYS{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+<section class="hero-slab">
+  <p class="eyebrow">Student clubs and events</p>
+  <h1 class="mb-2">DETYS keeps every team in sync.</h1>
+  <p class="muted mb-3">Plan, publish, and participate without noisy interfaces.</p>
+  <div class="hero-actions">
+    {% if not current_user.is_authenticated %}
+    <button type="button" class="btn btn-primary" data-auth-open data-auth-mode="login">
+      <i class="fas fa-right-to-bracket me-1"></i> Login
+    </button>
+    <button type="button" class="btn btn-outline-primary" data-auth-open data-auth-mode="register">
+      <i class="fas fa-user-plus me-1"></i> Register
+    </button>
+    {% else %}
+    <div class="badge-soft">Welcome back, {{ current_user.username }}.</div>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">
+      <i class="fas fa-gauge-high me-1"></i> Open dashboard
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="mb-4">
+  {{ ui.page_header('Featured clubs', 'A quick snapshot of what is active right now.') }}
+  <div class="content-grid">
+    {% set featured_clubs = clubs[:3] if clubs|length > 3 else clubs %}
+    {% for club in featured_clubs %}
+    <div class="card h-100">
+      <div class="card-body">
+        <p class="eyebrow">{{ club.contact_email }}</p>
+        <h4 class="mb-2">{{ club.name }}</h4>
+        <p class="muted mb-3">{{ club.description|sanitize_html|striptags|truncate(140) }}</p>
+        <a href="{{ url_for('club.club_detail', club_id=club.id) }}" class="btn btn-outline-primary btn-sm" {% if not current_user.is_authenticated %}data-requires-auth{% endif %}>Learn more</a>
+      </div>
+    </div>
+    {% else %}
+    {{ ui.empty_state('No clubs yet', 'Once clubs are created they will appear here.') }}
+    {% endfor %}
+  </div>
+  <div class="mt-3">
+    <a href="{{ url_for('club.club_list') }}" class="btn btn-secondary" {% if not current_user.is_authenticated %}data-requires-auth{% endif %}>Browse all clubs</a>
+  </div>
+</section>
+
+<section class="mb-4">
+  {{ ui.page_header('Upcoming events', 'Stay ahead of what is scheduled.') }}
+  <div class="tile-grid">
+    {% set upcoming_events = events[:5] if events|length > 5 else events %}
+    {% for event in upcoming_events %}
+    <div class="panel">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <p class="eyebrow">{{ event.date.strftime('%Y-%m-%d %H:%M') }}</p>
+          <h5 class="mb-1">{{ event.title }}</h5>
+          <p class="muted">{{ event.club.name }}</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('event.event_detail', event_id=event.id) }}">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+        </a>
+      </div>
+      {% if event.category %}
+      <span class="pill pill-primary"><i class="fas fa-tag"></i> {{ event.category.name }}</span>
+      {% endif %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No upcoming events', 'Events will show here once scheduled.') }}
+    {% endfor %}
+  </div>
+  <div class="mt-3">
+    <a href="{{ url_for('event.event_list') }}" class="btn btn-outline-primary">See event calendar</a>
+  </div>
+</section>
+
+<section>
+  {{ ui.page_header('Latest posts', 'Fresh updates from club managers and admins.') }}
+  {% if posts %}
+  <div class="content-grid">
+    {% for post in posts %}
+    {% set img_src = None %}
+    {% if '<img' in post.content %}
+      {% set parts = post.content.split('src="') %}
+      {% if parts|length > 1 %}
+        {% set img_src = parts[1].split('"')[0] %}
+      {% endif %}
+    {% endif %}
+    <div class="card h-100 post-card">
+      <div class="card-body d-flex flex-column">
+        {% if img_src %}
+        <div class="post-thumb">
+          <img src="{{ img_src }}" alt="Post image">
+        </div>
+        {% endif %}
+        <p class="eyebrow">{{ post.posted_at.strftime('%B %d, %Y %H:%M') }}</p>
+        <h4 class="mb-2">{{ post.title }}</h4>
+        <p class="muted mb-3">
+          <i class="fas fa-user"></i> {{ post.author.username }}
+        </p>
+        <div class="muted mb-3">{{ post.content|striptags|truncate(160) }}</div>
+        <div class="mt-auto">
+          <a href="{{ url_for('post.view_post', post_id=post.id) }}" class="btn btn-ghost btn-sm">Read post</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-3">
+    <a href="{{ url_for('post.posts') }}" class="btn btn-secondary">Open blog</a>
+  </div>
+  {% else %}
+  {{ ui.empty_state('No posts yet', 'Announcements will be listed here once created.') }}
+  {% endif %}
+</section>
+{% endblock %}

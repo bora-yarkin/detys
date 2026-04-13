@@ -1,0 +1,40 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Create Poll{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Create poll', event.title) }}
+
+<div class="panel">
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label for="question" class="form-label">Poll question</label>
+      <input type="text" name="question" id="question" class="form-control" placeholder="What should we vote on?" required>
+    </div>
+
+    <div class="mb-3">
+      <h6 class="mb-2">Choices</h6>
+      <div class="mb-2">
+        <input type="text" name="choice[]" class="form-control" placeholder="Choice 1" required>
+      </div>
+      <div class="mb-2">
+        <input type="text" name="choice[]" class="form-control" placeholder="Choice 2" required>
+      </div>
+      <div class="mb-2">
+        <input type="text" name="choice[]" class="form-control" placeholder="Choice 3 (optional)">
+      </div>
+      <div class="mb-2">
+        <input type="text" name="choice[]" class="form-control" placeholder="Choice 4 (optional)">
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-check me-1"></i> Create poll</button>
+      <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

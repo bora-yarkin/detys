@@ -1,0 +1,46 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Edit Post{% endblock %}
+{% block body_class %}editor-page{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+{% set draft_key = 'post-draft-' ~ (current_user.id if current_user.is_authenticated else 'anon') ~ '-' ~ post.id %}
+
+{{ ui.page_header('Edit post', post.title) }}
+
+<div class="panel">
+  <form id="edit-post-form" method="POST" action="{{ url_for('post.edit_post', post_id=post.id) }}" data-draft-id="{{ post.id }}">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.title.label(class="form-label") }}
+      {{ form.title(class="form-control") }}
+      {% for error in form.title.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    {{ ui.rich_editor(
+      form.content,
+      label="Post content",
+      height="75vh",
+      upload_url=url_for('post.upload_image'),
+      draft_key=draft_key,
+      count_target="#post-editor-count",
+      status_target="#post-editor-status",
+      restore_target="#post-editor-restore"
+    ) }}
+
+    <div class="editor-status" data-editor-status>
+      <span class="muted" id="post-editor-count">0 words</span>
+      <span class="muted" id="post-editor-status">Draft not saved</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="post-editor-restore" hidden>Restore draft</button>
+    </div>
+
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary", value="Save changes") }}
+      <a href="{{ url_for('post.view_post', post_id=post.id) }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

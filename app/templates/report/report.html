@@ -1,0 +1,241 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+{% set selected_club = selected_club|default('') %}
+{% set selected_categories = selected_categories|default([]) %}
+{% set selected_category_id = selected_category_id|default('') %}
+
+{{ ui.page_header('Reports & statistics', 'Filter data and export insights.') }}
+
+{% if current_user.is_club_manager and not current_user.is_main_admin %}
+<div class="alert alert-info mb-3">
+  Reports are scoped to the clubs you manage. Choose one of your clubs below to drill deeper.
+</div>
+{% endif %}
+
+<div class="panel mb-3">
+  <form method="GET" action="{{ url_for('report.reports') }}" class="row g-3 align-items-end">
+    <div class="col-md-3">
+      <label for="from_date" class="form-label">From</label>
+      <input type="date" class="form-control" name="from_date" id="from_date" value="{{ from_date if from_date else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label for="to_date" class="form-label">To</label>
+      <input type="date" class="form-control" name="to_date" id="to_date" value="{{ to_date if to_date else '' }}">
+    </div>
+    <div class="col-md-3">
+      <label for="preset" class="form-label">Quick range</label>
+      <select name="preset" id="preset" class="form-select">
+        <option value="">Custom</option>
+        <option value="30d" {% if preset=='30d' %}selected{% endif %}>Last 30 days</option>
+        <option value="90d" {% if preset=='90d' %}selected{% endif %}>Last 90 days</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="club_id" class="form-label">Club</label>
+      <select name="club_id" id="club_id" class="form-select">
+        <option value="">All clubs</option>
+        {% for c in clubs %}
+        <option value="{{ c.id }}" {% if selected_club==c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="category_ids" class="form-label">Categories</label>
+      <select name="category_ids" id="category_ids" class="form-select" multiple>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if selected_categories and cat.id in selected_categories %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="muted">Hold Ctrl/Command for multi-select</small>
+    </div>
+    <div class="col-md-3">
+      <label for="status" class="form-label">Attendance status</label>
+      <select name="status" id="status" class="form-select">
+        <option value="all" {% if status_filter=='all' %}selected{% endif %}>All</option>
+        <option value="confirmed" {% if status_filter=='confirmed' %}selected{% endif %}>Confirmed</option>
+        <option value="waiting" {% if status_filter=='waiting' %}selected{% endif %}>Waitlist</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+    </div>
+  </form>
+  {% if active_filters %}
+  <div class="mt-3 d-flex flex-wrap gap-2">
+    {% for f in active_filters %}
+    <span class="pill pill-ghost">{{ f.label }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<section class="tile-grid mb-4">
+  {{ ui.stat_tile('Events in view', event_stats.total_events, 'Filtered events') }}
+  {{ ui.stat_tile('Confirmed attendees', totals.confirmed, 'People registered', 'primary') }}
+  {{ ui.stat_tile('Waitlist', totals.waiting, 'Currently queued', 'warning') }}
+  {{ ui.stat_tile('Unique attendees', totals.unique_attendees, 'Distinct users') }}
+  {{ ui.stat_tile('Avg attendance', "%.2f"|format(event_stats.average_attendance or 0), 'Per event', 'warning') }}
+  {{ ui.stat_tile('Avg rating', "%.2f"|format(feedback_stats.avg_rating if feedback_stats.avg_rating else 0), 'Across feedback', 'primary') }}
+</section>
+
+<div class="content-grid mb-4">
+  <div class="panel">
+    <h5 class="mb-2">Event participation</h5>
+    {% if participation_data %}
+    {% if charts.participation %}
+    <img src="{{ charts.participation }}" alt="Participation Chart" class="img-fluid mb-3">
+    {% endif %}
+    <ul class="list-group list-group-flush">
+      {% for event_title, count in participation_data %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ event_title }}
+        <span class="pill pill-primary">{{ count }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    {{ ui.empty_state('No participation data') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2">Events by category</h5>
+    <p class="muted mb-2">Breakdown of events per category.</p>
+    {% if charts.categories %}
+    <img src="{{ charts.categories }}" alt="Events by Category" class="img-fluid mb-3">
+    {% endif %}
+    <ul class="list-group list-group-flush">
+      {% for category, count in event_stats.event_by_category %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ category }}
+        <span class="pill pill-primary">{{ count }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="content-grid mb-4">
+  <div class="panel">
+    <h5 class="mb-2">User engagement</h5>
+    <div class="tile-grid mb-3">
+      {{ ui.stat_tile('Total users', user_stats.total_users, 'All roles') }}
+      {{ ui.stat_tile('Active (30d)', user_stats.active_users, 'Recent activity', 'warning') }}
+      {{ ui.stat_tile('New (30d)', user_stats.new_users, 'Fresh signups', 'primary') }}
+      {{ ui.stat_tile('Avg events/user', "%.2f"|format(user_stats.average_events_per_user or 0), 'Participation', 'warning') }}
+    </div>
+    {% if charts.user_engagement %}
+    <img src="{{ charts.user_engagement }}" alt="User Engagement Chart" class="img-fluid">
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2">Club performance</h5>
+    <p class="muted mb-2">Total clubs: {{ club_stats.total_clubs }} - Avg members: {{ "%.2f"|format(club_stats.avg_members or 0) }}</p>
+    {% if charts.club_activity %}
+    <img src="{{ charts.club_activity }}" alt="Club Activity Chart" class="img-fluid mb-3">
+    {% endif %}
+    <ul class="list-group list-group-flush">
+      {% for club, count in club_stats.most_active_clubs %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ club }}
+        <span class="pill pill-success">{{ count }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="content-grid mb-4">
+  <div class="panel">
+    <h5 class="mb-2">Feedback analysis</h5>
+    <p class="muted mb-2">Average rating: {{ "%.2f"|format(feedback_stats.avg_rating if feedback_stats.avg_rating else 0) }}/5</p>
+    {% if charts.ratings %}
+    <img src="{{ charts.ratings }}" alt="Ratings Chart" class="img-fluid mb-3">
+    {% endif %}
+    {% if charts.feedback_histogram %}
+    <h6>Ratings histogram</h6>
+    <img src="{{ charts.feedback_histogram }}" alt="Feedback Ratings Histogram" class="img-fluid mb-3">
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2">Most popular events</h5>
+    {% if sorted_by_popularity %}
+    <ol class="list-group list-group-numbered">
+      {% for event_title, count in sorted_by_popularity %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ event_title }}
+        <span class="pill pill-primary">{{ count }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    {{ ui.empty_state('No popularity data') }}
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel mb-4">
+  <h5 class="mb-2">Event feedback (average rating)</h5>
+  {% if feedback_data %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Event</th>
+          <th>Avg rating</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e_title, avg_rating in feedback_data %}
+        <tr>
+          <td>{{ e_title }}</td>
+          <td>{{ "%.2f"|format(avg_rating if avg_rating else 0) }}/5.00</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state('No feedback data') }}
+  {% endif %}
+</div>
+
+<div class="content-grid mb-4">
+  <div class="panel">
+    <h5 class="mb-2">Feedback trends</h5>
+    {% if charts.feedback_trends %}
+    <img src="{{ charts.feedback_trends }}" alt="Feedback Trends Chart" class="img-fluid">
+    {% else %}
+    {{ ui.empty_state('No feedback trends') }}
+    {% endif %}
+  </div>
+  <div class="panel">
+    <h5 class="mb-2">User registration trends</h5>
+    {% if charts.user_registration_trends %}
+    <img src="{{ charts.user_registration_trends }}" alt="User Registration Trends Chart" class="img-fluid">
+    {% else %}
+    {{ ui.empty_state('No registration trends') }}
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-3 d-flex gap-2 flex-wrap">
+  <div class="btn-group">
+    <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+      Export
+    </button>
+    <ul class="dropdown-menu">
+      <li><a class="dropdown-item" href="{{ url_for('report.download_pdf', category_id=selected_category_id) }}">Export PDF</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('report.export_attendance_csv') }}">Attendance CSV</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('report.export_feedback_csv') }}">Feedback CSV</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('report.export_stats_csv') }}">All stats (ZIP)</a></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

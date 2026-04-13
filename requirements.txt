@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Bora Yarkın
+# SPDX-License-Identifier: GPL-3.0-only
+
+Flask
+Flask-Login
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Mail
+Flask-WTF
+Flask-APScheduler
+psycopg[binary]
+matplotlib
+qrcode
+Pillow
+Werkzeug
+xhtml2pdf
+reportlab
+WTForms
+SQLAlchemy
+email-validator
+python-dotenv
+pytest
+bleach

@@ -1,0 +1,41 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Create Club{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+{% set is_edit = is_edit|default(false) %}
+
+{{ ui.page_header("Edit club" if is_edit else "Create club", "Describe what the club is about and how to reach you.") }}
+
+<div class="panel">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.name.label(class="form-label") }}
+      {{ form.name(class="form-control") }}
+      {% for error in form.name.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+      {% endfor %}
+    </div>
+    {{ ui.rich_editor(
+      form.description,
+      label=form.description.label.text,
+      height="360px",
+      upload_url=url_for('post.upload_image'),
+      placeholder="What makes this club unique?"
+    ) }}
+    <div class="mb-3">
+      {{ form.contact_email.label(class="form-label") }}
+      {{ form.contact_email(class="form-control") }}
+      {% for error in form.contact_email.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('club.club_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

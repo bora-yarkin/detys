@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Bora Yarkın
+# SPDX-License-Identifier: GPL-3.0-only
+
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/bora-yarkin/DETYS/blob/main/.github/SECURITY.md
+    about: Report suspected security issues privately when possible.
+  - name: Support guide
+    url: https://github.com/bora-yarkin/DETYS/blob/main/.github/SUPPORT.md
+    about: Read the support policy before opening a new issue.

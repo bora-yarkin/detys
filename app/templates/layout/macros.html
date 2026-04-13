@@ -1,0 +1,58 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% macro page_header(title, subtitle=None, icon=None, eyebrow=None) -%}
+<div class="page-header">
+  <div class="page-heading">
+    {% if icon %}
+    <div class="icon-pill">{{ icon }}</div>
+    {% endif %}
+    <div>
+      {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+      <h1>{{ title }}</h1>
+      {% if subtitle %}<p class="muted">{{ subtitle }}</p>{% endif %}
+    </div>
+  </div>
+  {% if caller %}<div class="page-actions">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro stat_tile(label, value, helper=None, tone='primary') -%}
+<div class="stat-tile stat-{{ tone }}">
+  <p class="muted">{{ label }}</p>
+  <h3>{{ value }}</h3>
+  {% if helper %}<span class="helper">{{ helper }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro pill(text, tone='primary') -%}
+<span class="pill pill-{{ tone }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro empty_state(title, description=None, icon=None) -%}
+<div class="empty-state">
+  {% if icon %}<div class="icon-bubble">{{ icon }}</div>{% endif %}
+  <div>
+    <h4>{{ title }}</h4>
+    {% if description %}<p class="muted">{{ description }}</p>{% endif %}
+  </div>
+  {% if caller %}<div class="empty-action">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro rich_editor(field, label=None, placeholder=None, height='320px', upload_url=None, draft_key=None, count_target=None, status_target=None, restore_target=None) -%}
+  <div class="mb-3">
+    {% if label %}<label class="form-label" for="{{ field.id }}">{{ label }}</label>{% endif %}
+    <div class="rich-editor form-control"
+         data-rich-editor
+         data-input-id="{{ field.id }}"
+         {% if placeholder %}data-placeholder="{{ placeholder }}"{% endif %}
+         {% if upload_url %}data-upload-url="{{ upload_url }}"{% endif %}
+         {% if draft_key %}data-draft-key="{{ draft_key }}"{% endif %}
+         {% if count_target %}data-count-target="{{ count_target }}"{% endif %}
+         {% if status_target %}data-status-target="{{ status_target }}"{% endif %}
+         {% if restore_target %}data-restore-target="{{ restore_target }}"{% endif %}
+         style="min-height: {{ height }}; background: var(--surface-2); color: var(--text);"></div>
+    {{ field(id=field.id, style="display:none;") }}
+    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+{%- endmacro %}

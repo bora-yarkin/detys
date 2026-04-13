@@ -1,0 +1,93 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Edit Event{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Edit event', 'Refresh the details for this event.') }}
+
+<div class="panel">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.title.label(class="form-label") }}
+      {{ form.title(class="form-control") }}
+      {% for error in form.title.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    {{ ui.rich_editor(
+      form.description,
+      label=form.description.label.text,
+      height="360px",
+      upload_url=url_for('post.upload_image'),
+      placeholder="Describe what attendees should expect"
+    ) }}
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        {{ form.date.label(class="form-label") }}
+        {{ form.date(class="form-control", type="datetime-local") }}
+        {% for error in form.date.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.location.label(class="form-label") }}
+        {{ form.location(class="form-control") }}
+        {% for error in form.location.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        {{ form.registration_opens_at.label(class="form-label") }}
+        {{ form.registration_opens_at(class="form-control", type="datetime-local") }}
+        {% for error in form.registration_opens_at.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.registration_closes_at.label(class="form-label") }}
+        {{ form.registration_closes_at(class="form-control", type="datetime-local") }}
+        {% for error in form.registration_closes_at.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        {{ form.capacity.label(class="form-label") }}
+        {{ form.capacity(class="form-control") }}
+        {% for error in form.capacity.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.club_id.label(class="form-label") }}
+        {{ form.club_id(class="form-select") }}
+        {% for error in form.club_id.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.category_id.label(class="form-label") }}
+        {{ form.category_id(class="form-select") }}
+        {% for error in form.category_id.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary", value="Save changes") }}
+      <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

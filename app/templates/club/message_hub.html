@@ -1,0 +1,76 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Club Messages{% endblock %}
+{% block body_class %}chat-page{% endblock %}
+{% block content %}
+<div class="chat-shell"
+     data-club-chat
+     data-user-id="{{ current_user.id }}"
+     data-club-id="{% if current_user.is_main_admin %}contact{% else %}{{ memberships[0].club_id if memberships else '' }}{% endif %}"
+     {% if current_user.is_main_admin %}data-chat-mode="contacts"{% endif %}>
+  <div class="chat-sidebar" data-chat-sidebar>
+    {% if current_user.is_main_admin %}
+    <div class="chat-club is-active" data-chat-type="contacts" data-chat-club="contact" data-club-name="Contact inbox">
+      <div>
+        <strong>Contact inbox</strong><br>
+        <span class="muted small">Messages from contact form</span>
+      </div>
+    </div>
+    {% endif %}
+    {% if memberships %}
+      {% for mem in memberships %}
+      <div class="chat-club {% if not current_user.is_main_admin and loop.first %}is-active{% endif %}" data-chat-club="{{ mem.club.id }}" data-club-name="{{ mem.club.name }}">
+        <div>
+          <strong>{{ mem.club.name }}</strong><br>
+          <span class="muted small">{{ mem.club.description|plain_preview|truncate(80) }}</span>
+        </div>
+        <span class="pill pill-warning" data-missed hidden>0</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="chat-empty">You are not a member of any clubs yet.</div>
+    {% endif %}
+  </div>
+
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          {% if memberships or current_user.is_main_admin %}
+          <button class="btn btn-ghost btn-sm d-md-none" type="button" data-chat-toggle>
+            <i class="fas fa-bars me-1"></i> All chats
+          </button>
+          {% endif %}
+          <div>
+            <p class="eyebrow mb-0">Club chat</p>
+            <h5 class="mb-0" data-chat-club-name>
+              {% if current_user.is_main_admin %}Contact inbox{% elif memberships %}{{ memberships[0].club.name }}{% else %}No club selected{% endif %}
+            </h5>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-ghost btn-sm" type="button" data-notify-toggle><i class="fas fa-bell"></i></button>
+        </div>
+      </div>
+    <div class="chat-messages" data-chat-messages></div>
+    <div class="chat-footer">
+      {% if memberships %}
+      <form data-chat-form>
+        <input type="text" class="form-control" placeholder="Type a message" autocomplete="off">
+        <label class="file-label">
+          <i class="fas fa-paperclip"></i> Attach
+          <input type="file" name="file" class="form-control form-control-sm">
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-paper-plane"></i></button>
+      </form>
+      {% else %}
+      <p class="muted mb-0">Join a club to start chatting.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/club-chat.js') }}" defer></script>
+{% endblock %}

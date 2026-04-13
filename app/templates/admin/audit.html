@@ -1,0 +1,42 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Audit log', 'Recent approvals, deletions, and sign-ins.') }}
+
+<div class="panel">
+  {% if logs %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Target</th>
+          <th>Details</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') if log.created_at else '' }}</td>
+          <td>{{ log.user.username if log.user else 'System' }}</td>
+          <td><span class="pill pill-secondary">{{ log.action }}</span></td>
+          <td>{{ log.target_type }} {{ log.target_id }}</td>
+          <td>{{ log.details }}</td>
+          <td>{{ log.ip_address }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state('No audit entries', 'Actions will start to appear here as admins work.') }}
+  {% endif %}
+</div>
+{% endblock %}

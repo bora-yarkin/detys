@@ -1,0 +1,90 @@
+{
+  "bootstrap_css": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/bootstrap/bootstrap.min.css"
+  },
+  "bootstrap_js": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/bootstrap/bootstrap.bundle.min.js"
+  },
+  "fontawesome_css": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fontawesome/css/all.min.css"
+  },
+  "fontawesome_brands": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fontawesome/webfonts/fa-brands-400.woff2"
+  },
+  "fontawesome_regular": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fontawesome/webfonts/fa-regular-400.woff2"
+  },
+  "fontawesome_solid": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fontawesome/webfonts/fa-solid-900.woff2"
+  },
+  "fontawesome_v4compat": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fontawesome/webfonts/fa-v4compatibility.woff2"
+  },
+  "quill_css": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/quill/quill.snow.css"
+  },
+  "quill_js": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/quill/quill.min.js"
+  },
+  "quill_image_resize": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/quill/image-resize.min.js"
+  },
+  "bootstrap_css_map": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/bootstrap/bootstrap.min.css.map"
+  },
+  "bootstrap_js_map": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/bootstrap/bootstrap.bundle.min.js.map"
+  },
+  "quill_css_map": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/quill/quill.snow.css.map"
+  },
+  "quill_js_map": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/quill/quill.js.map"
+  },
+  "sora_400": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/sora-latin-400-normal.woff2"
+  },
+  "sora_500": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/sora-latin-500-normal.woff2"
+  },
+  "sora_600": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/sora-latin-600-normal.woff2"
+  },
+  "sora_700": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/sora-latin-700-normal.woff2"
+  },
+  "spacegrotesk_400": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/space-grotesk-latin-400-normal.woff2"
+  },
+  "spacegrotesk_500": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/space-grotesk-latin-500-normal.woff2"
+  },
+  "spacegrotesk_600": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/space-grotesk-latin-600-normal.woff2"
+  },
+  "spacegrotesk_700": {
+    "fetched_at": 1775306482.076153,
+    "path": "static/vendor/fonts/files/space-grotesk-latin-700-normal.woff2"
+  }
+}

@@ -1,0 +1,59 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Search', 'Results for "' ~ query ~ '"') }}
+
+<div class="content-grid">
+  <div class="panel">
+    <h5 class="mb-2"><i class="fas fa-users me-2"></i> Clubs</h5>
+    {% if clubs %}
+    <div class="list-group list-group-flush">
+      {% for club in clubs %}
+      <a href="{{ url_for('club.club_detail', club_id=club.id) }}" class="list-group-item list-group-item-action">
+        <p class="mb-0">{{ club.name }}</p>
+        <small class="muted">{{ club.description|plain_preview|truncate(100) }}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No clubs found') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2"><i class="fas fa-calendar me-2"></i> Events</h5>
+    {% if events %}
+    <div class="list-group list-group-flush">
+      {% for event in events %}
+      <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="list-group-item list-group-item-action">
+        <p class="mb-0">{{ event.title }}</p>
+        <small class="muted">{{ event.description|plain_preview|truncate(100) }}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No events found') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h5 class="mb-2"><i class="fas fa-file-alt me-2"></i> Posts</h5>
+    {% if posts %}
+    <div class="list-group list-group-flush">
+      {% for post in posts %}
+      <a href="{{ url_for('post.view_post', post_id=post.id) }}" class="list-group-item list-group-item-action">
+        <p class="mb-0">{{ post.title }}</p>
+        <small class="muted">{{ post.content|striptags|truncate(100) }}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No posts found') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Create Category{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Create category', 'Keep the label short and clear.') }}
+
+<div class="panel">
+  <form method="POST" action="">
+    <div class="mb-3">
+      <label class="form-label">Category name</label>
+      <input type="text" name="name" class="form-control" required>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Create</button>
+      <a href="{{ url_for('category.list_categories') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  </form>
+</div>
+{% endblock %}

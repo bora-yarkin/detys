@@ -1,0 +1,94 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Clubs{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{% call ui.page_header('Clubs', 'All communities in DETYS') %}
+  {% if current_user.is_authenticated and (current_user.is_main_admin or current_user.is_club_manager) %}
+  <a href="{{ url_for('club.create_club') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i> Create club</a>
+  {% endif %}
+{% endcall %}
+
+{% if pending %}
+<div class="panel mb-3" data-animate="rise">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <p class="eyebrow mb-0">Pending approvals</p>
+      <p class="muted mb-0 small">Review manager-submitted clubs.</p>
+    </div>
+    <span class="pill pill-warning">{{ pending|length }}</span>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for club in pending %}
+    <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+      <div>
+        <strong>{{ club.name }}</strong>
+        <p class="mb-0 muted small">{{ club.contact_email }}</p>
+      </div>
+      <form action="{{ url_for('club.approve_club', club_id=club.id) }}" method="POST" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="panel mb-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-8">
+      <label class="form-label">Live filter</label>
+      <div class="input-with-icon">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="search"
+               class="form-control"
+               placeholder="Filter clubs on this page"
+               autocomplete="off"
+               spellcheck="false"
+               data-filter-search="#club-grid">
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <label class="form-label">Sort</label>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-ghost btn-sm" data-filter-sort="#club-grid" data-sort-key="name" data-sort-direction="asc">
+          <i class="fas fa-arrow-down-a-z me-1"></i> A → Z
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-filter-sort="#club-grid" data-sort-key="name" data-sort-direction="desc">
+          <i class="fas fa-arrow-up-a-z me-1"></i> Z → A
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="muted small mt-2">Live filters update instantly without reloading the page.</p>
+</div>
+
+<div id="club-grid" class="tile-grid" data-filter-list {% if clubs %}data-empty-target="#clubs-empty"{% endif %}>
+  {% for club in clubs %}
+  <div class="card h-100"
+       data-filter-item
+       data-filter-text="{{ (club.name ~ ' ' ~ (club.description|striptags))|lower }}"
+       data-sort-name="{{ club.name|lower }}"
+       data-animate="rise">
+    <div class="card-body">
+      <p class="eyebrow">{{ club.contact_email }}</p>
+      <h4 class="mb-2">{{ club.name }}</h4>
+      <p class="muted mb-3">{{ club.description|plain_preview|truncate(180) }}</p>
+      <a href="{{ url_for('club.club_detail', club_id=club.id) }}" class="btn btn-outline-primary btn-sm" {% if not current_user.is_authenticated %}data-requires-auth{% endif %}>View club</a>
+    </div>
+  </div>
+{% else %}
+{{ ui.empty_state('No clubs yet', 'Create the first club to get things started.') }}
+{% endfor %}
+</div>
+{% if clubs %}
+<div id="clubs-empty" class="muted small mt-2" hidden>No clubs match your filters yet.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/list-filters.js') }}" defer></script>
+{% endblock %}

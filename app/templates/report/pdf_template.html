@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>System Report</title>
+  <style>
+    body, h1, h2, h3, h4, h5, h6, p, table { margin: 0; padding: 0; }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 12px;
+        color: #333;
+        line-height: 1.5;
+    }
+    .container { width: 100%; margin: 0 auto; }
+    .header { text-align: center; padding: 20px 0; border-bottom: 2px solid #444; }
+    .header h1 { font-size: 24px; margin-bottom: 10px; }
+    .header p { font-size: 14px; color: #666; }
+    .section-title { background: #f2f2f2; padding: 10px; border-left: 5px solid #007BFF; margin-top: 30px; margin-bottom: 10px; }
+    .section-title h2 { font-size: 18px; color: #007BFF; }
+    .chart { text-align: center; margin: 20px 0; }
+    .chart img { max-width: 100%; height: auto; border: 1px solid #ddd; padding: 5px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    table th, table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    table th { background: #007BFF; color: #fff; }
+    table tr:nth-child(even) { background: #f9f9f9; }
+    .footer { text-align: center; font-size: 10px; color: #999; border-top: 1px solid #ddd; padding-top: 10px; margin-top: 30px; }
+    .highlight { background-color: #e9f7fe; }
+  </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>DETYS System Report</h1>
+        <p>Generated on {{ current_date.strftime("%B %d, %Y at %H:%M:%S") }}</p>
+    </div>
+
+    <div class="section">
+        <div class="section-title"><h2>Event Participation</h2></div>
+        {% if base64_participation_chart %}
+        <div class="chart"><img src="{{ base64_participation_chart }}" alt="Participation Chart"></div>
+        {% endif %}
+        {% if participation_data %}
+        <table>
+            <thead><tr><th>Event</th><th>Confirmed Participants</th></tr></thead>
+            <tbody>
+                {% for event_title, count in participation_data %}
+                <tr><td>{{ event_title }}</td><td>{{ count }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}<p>No participation data available.</p>{% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title"><h2>Event Statistics</h2></div>
+        <table>
+            <tbody>
+                <tr><td>Total Events</td><td>{{ event_stats.total_events }}</td></tr>
+                <tr><td>Average Attendance</td><td>{{ "%.2f"|format(event_stats.average_attendance) }}</td></tr>
+                <tr><td>Capacity Utilization</td><td>{{ "%.2f"|format(event_stats.capacity_utilization) }}%</td></tr>
+            </tbody>
+        </table>
+        <h3>By Category</h3>
+        {% if base64_category_chart %}
+        <div class="chart"><img src="{{ base64_category_chart }}" alt="Category Distribution Chart"></div>
+        {% endif %}
+        {% if event_stats.event_by_category %}
+        <table>
+            <thead><tr><th>Category</th><th>Number of Events</th></tr></thead>
+            <tbody>
+                {% for category, count in event_stats.event_by_category %}
+                <tr><td>{{ category }}</td><td>{{ count }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}<p>No category data available.</p>{% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title"><h2>User Engagement</h2></div>
+        <table>
+            <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+            <tbody>
+                <tr><td>Total Users</td><td>{{ user_stats.total_users }}</td></tr>
+                <tr><td>Active Users (Last 30 Days)</td><td>{{ user_stats.active_users }}</td></tr>
+                <tr><td>New Users (Last 30 Days)</td><td>{{ user_stats.new_users }}</td></tr>
+                <tr><td>Average Events per User</td><td>{{ "%.2f"|format(user_stats.average_events_per_user) }}</td></tr>
+                <tr><td>Total Memberships</td><td>{{ user_stats.total_memberships }}</td></tr>
+            </tbody>
+        </table>
+        {% if base64_user_engagement_chart %}
+        <div class="chart"><img src="{{ base64_user_engagement_chart }}" alt="User Engagement Chart"></div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title"><h2>Club Statistics</h2></div>
+        <table>
+            <tbody>
+                <tr><td>Total Clubs</td><td>{{ club_stats.total_clubs }}</td></tr>
+                <tr><td>Average Members per Club</td><td>{{ "%.2f"|format(club_stats.avg_members) }}</td></tr>
+            </tbody>
+        </table>
+        {% if base64_club_chart %}
+        <div class="chart"><img src="{{ base64_club_chart }}" alt="Most Active Clubs"></div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <div class="section-title"><h2>Feedback Statistics</h2></div>
+        <table>
+            <tbody>
+                <tr><td>Average Rating</td><td>{{ "%.2f"|format(feedback_stats.avg_rating) }}</td></tr>
+                <tr><td>Average Feedback Volume</td><td>{{ "%.2f"|format(feedback_stats.average_feedback_volume) }}</td></tr>
+            </tbody>
+        </table>
+        {% if base64_rating_chart %}
+        <div class="chart"><img src="{{ base64_rating_chart }}" alt="Rating Distribution"></div>
+        {% endif %}
+        {% if base64_feedback_histogram %}
+        <div class="chart"><img src="{{ base64_feedback_histogram }}" alt="Feedback Histogram"></div>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p>DETYS System Report &copy; {{ current_date.year }}</p>
+    </div>
+</div>
+</body>
+</html>

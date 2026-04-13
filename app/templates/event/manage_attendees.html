@@ -1,0 +1,82 @@
+<!-- SPDX-FileCopyrightText: 2026 Bora Yarkın -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+{% extends 'base.html' %}
+{% block title %}Manage Attendees - {{ event.title }}{% endblock %}
+{% block content %}
+{% import 'layout/macros.html' as ui %}
+
+{{ ui.page_header('Manage attendees', event.title) }}
+
+<div class="content-grid">
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Confirmed attendees</h5>
+      <span class="pill pill-success">{{ confirmed_attendees|length }}</span>
+    </div>
+    {% if confirmed_attendees %}
+    <div class="list-group list-group-flush">
+      {% for attendance in confirmed_attendees %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-0">{{ attendance.user.username }}</p>
+          <small class="muted d-block">Joined: {{ attendance.registered_at.strftime('%Y-%m-%d %H:%M') }}</small>
+          <span id="checkin-{{ attendance.user.id }}" class="pill pill-{% if attendance.check_in_at %}success{% else %}warning{% endif %} small">
+            {% if attendance.check_in_at %}Checked in {{ attendance.check_in_at.strftime('%H:%M') }}{% else %}Not checked in{% endif %}
+          </span>
+        </div>
+        <div class="btn-group">
+          {% if not attendance.check_in_at %}
+          <form action="{{ url_for('event.checkin_manual', event_id=event.id, user_id=attendance.user.id) }}" method="POST" data-async-form data-checkin-target="#checkin-{{ attendance.user.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-sm" title="Mark as checked in"><i class="fas fa-qrcode"></i></button>
+          </form>
+          {% endif %}
+          <form action="{{ url_for('event.remove_attendee', event_id=event.id, user_id=attendance.user.id) }}" method="POST" data-confirm="Remove attendee?" data-async-form data-remove-closest=".list-group-item">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-user-minus"></i></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No confirmed attendees', 'Registrations will appear here once approved.') }}
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Waiting list</h5>
+      <span class="pill pill-warning">{{ waiting_attendees|length }}</span>
+    </div>
+    {% if waiting_attendees %}
+    <div class="list-group list-group-flush">
+      {% for attendance in waiting_attendees %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <p class="mb-0">{{ attendance.user.username }}</p>
+          <small class="muted">Requested: {{ attendance.registered_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        <div class="btn-group">
+          <form action="{{ url_for('event.confirm_attendee', event_id=event.id, user_id=attendance.user.id) }}" method="POST" data-async-form data-remove-closest=".list-group-item">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+          </form>
+          <form action="{{ url_for('event.remove_attendee', event_id=event.id, user_id=attendance.user.id) }}" method="POST" data-confirm="Remove from waiting list?" data-async-form data-remove-closest=".list-group-item">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-times"></i></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty_state('No waiting list', 'New registrations beyond capacity will appear here.') }}
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{{ url_for('event.event_detail', event_id=event.id) }}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back to event</a>
+</div>
+{% endblock %}
